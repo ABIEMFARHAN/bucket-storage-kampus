@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Balai Akademik Nusantara — Sistem Penyimpanan Dokumen &amp; Arsip Cloud</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-[#040814] text-slate-100 flex flex-col selection:bg-indigo-500/30">
+  <!-- Header -->
+  <header class="border-b border-slate-800/80 bg-[#050a18]/90 backdrop-blur">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3.5 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-bold text-xs tracking-wider text-white shadow-lg shadow-indigo-600/20">
+          BAN
+        </div>
+        <div>
+          <div class="font-semibold text-white text-sm sm:text-base group-hover:text-indigo-300 transition">
+            Balai Akademik Nusantara
+          </div>
+          <div class="text-xs text-slate-400">
+            Sistem Penyimpanan Dokumen &amp; Arsip Cloud
+          </div>
+        </div>
+      </a>
+
+      <a
+        href="dashboard.html"
+        class="px-5 py-2.5 rounded-xl bg-[#6d5dfc] hover:bg-[#5c4bf5] text-white text-sm font-medium shadow-lg shadow-indigo-600/25 transition"
+      >
+        Dashboard
+      </a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-6 py-14 sm:py-20 grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <!-- Hero Left -->
+    <div class="lg:col-span-7 space-y-6">
+      <div class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-medium bg-[#0d1630] text-indigo-300 border border-indigo-500/25">
+        Cloud Object Storage &bull; Akses Publik
+      </div>
+
+      <h1 class="text-4xl sm:text-6xl font-bold tracking-tight text-white leading-[1.08]">
+        Pusat penyimpanan cloud dokumen institusi.
+      </h1>
+
+      <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+        Kelola arsip akademik, data mahasiswa dan dosen, materi perkuliahan, serta dokumen administrasi Balai Akademik Nusantara secara terpusat dengan dukungan unggah <strong class="font-semibold text-white">PDF</strong>, <strong class="font-semibold text-white">DOCX</strong>, <strong class="font-semibold text-white">XLSX</strong>, <strong class="font-semibold text-white">JPG</strong> dan pencarian berbasis nama file.
+      </p>
+
+      <div class="pt-2 flex flex-wrap items-center gap-4">
+        <a
+          href="dashboard.html"
+          class="inline-flex items-center gap-2 px-6 py-3.5 rounded-xl bg-[#6d5dfc] hover:bg-[#5c4bf5] text-white font-semibold text-sm sm:text-base shadow-xl shadow-indigo-600/30 transition"
+        >
+          <span>Buka Dashboard Storage</span>
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      </div>
+    </div>
+
+    <!-- Repository Status Card Right -->
+    <div class="lg:col-span-5">
+      <div class="rounded-2xl bg-[#080f23] border border-slate-800/90 p-6 sm:p-7 shadow-2xl space-y-6">
+        <div class="flex items-start justify-between gap-4 pb-5 border-b border-slate-800/80">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-widest text-slate-400">
+              Status Repositori
+            </p>
+            <h2 class="text-lg font-semibold text-white mt-1">
+              Balai Akademik Nusantara
+            </h2>
+          </div>
+          <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+            Aktif
+          </span>
+        </div>
+
+        <!-- Metrics -->
+        <div class="grid grid-cols-3 gap-3">
+          <div class="rounded-xl bg-[#050a18] border border-slate-800/80 p-4">
+            <div class="text-2xl font-bold text-[#7c6cff]">5</div>
+            <div class="text-xs text-slate-400 mt-1">Bucket</div>
+          </div>
+          <div class="rounded-xl bg-[#050a18] border border-slate-800/80 p-4">
+            <div class="text-2xl font-bold text-white">16</div>
+            <div class="text-xs text-slate-400 mt-1">Folder</div>
+          </div>
+          <div class="rounded-xl bg-[#050a18] border border-slate-800/80 p-4">
+            <div class="text-2xl font-bold text-emerald-400">15</div>
+            <div class="text-xs text-slate-400 mt-1">File</div>
+          </div>
+        </div>
+
+        <!-- Registered Buckets -->
+        <div class="space-y-3">
+          <p class="text-xs font-medium text-slate-400">Bucket Terdaftar</p>
+          <div class="flex flex-wrap gap-2">
+            <a href="dashboard.html?bucket=bucket-akademik" class="px-3 py-1.5 rounded-lg bg-[#0d152b] hover:bg-[#142040] border border-slate-800 text-xs font-mono text-slate-200 transition">
+              bucket-akademik
+            </a>
+            <a href="dashboard.html?bucket=bucket-dosen" class="px-3 py-1.5 rounded-lg bg-[#0d152b] hover:bg-[#142040] border border-slate-800 text-xs font-mono text-slate-200 transition">
+              bucket-dosen
+            </a>
+            <a href="dashboard.html?bucket=bucket-materi" class="px-3 py-1.5 rounded-lg bg-[#0d152b] hover:bg-[#142040] border border-slate-800 text-xs font-mono text-slate-200 transition">
+              bucket-materi
+            </a>
+            <a href="dashboard.html?bucket=bucket-administrasi" class="px-3 py-1.5 rounded-lg bg-[#0d152b] hover:bg-[#142040] border border-slate-800 text-xs font-mono text-slate-200 transition">
+              bucket-administrasi
+            </a>
+            <a href="dashboard.html?bucket=bucket-arsip" class="px-3 py-1.5 rounded-lg bg-[#0d152b] hover:bg-[#142040] border border-slate-800 text-xs font-mono text-slate-200 transition">
+              bucket-arsip
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-800/70 py-4 text-xs text-slate-400">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>Abiem Farahan &bull; NIM 241011700380 &bull; Kelas CS</div>
+      <div>Balai Akademik Nusantara &bull; Cloud Computing</div>
+    </div>
+  </footer>
+</body>
+</html>

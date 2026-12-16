@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — Balai Akademik Nusantara</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="app.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <style>[x-cloak] { display: none !important; }</style>
+</head>
+<body class="min-h-screen bg-[#f4f6fb] text-slate-800 flex" x-data="bucketStorageApp()" x-init="init()">
+  <!-- Dark Left Sidebar -->
+  <aside
+    x-show="sidebarOpen"
+    class="w-64 shrink-0 bg-[#070b17] text-slate-200 flex flex-col justify-between border-r border-slate-800/80"
+  >
+    <div>
+      <!-- Sidebar Brand -->
+      <div class="px-5 py-4 border-b border-slate-800/80 flex items-center gap-3">
+        <a href="index.html" class="w-9 h-9 rounded-lg bg-[#272f52] text-indigo-300 font-bold text-xs flex items-center justify-center shrink-0">
+          BAN
+        </a>
+        <div class="min-w-0">
+          <div class="font-semibold text-white text-sm truncate">Balai Akademik</div>
+          <div class="text-[11px] text-slate-400 truncate">Nusantara Storage</div>
+        </div>
+      </div>
+
+      <!-- Bucket List -->
+      <div class="p-4">
+        <div class="flex items-center justify-between px-2 mb-3">
+          <span class="text-[11px] font-semibold tracking-wider uppercase text-slate-400">
+            DAFTAR BUCKET
+          </span>
+          <span class="text-xs text-slate-400" x-text="state.buckets.length + ' bucket'"></span>
+        </div>
+
+        <nav class="space-y-1">
+          <template x-for="bucket in state.buckets" :key="bucket.id">
+            <button
+              type="button"
+              @click="selectBucket(bucket.id)"
+              class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition"
+              :class="selectedBucketId === bucket.id
+                ? 'bg-[#6556f5] text-white shadow-md shadow-indigo-600/25'
+                : 'text-slate-300 hover:bg-slate-800/70 hover:text-white'"
+            >
+              <span class="font-mono truncate" x-text="bucket.name"></span>
+              <span
+                class="ml-2 px-2 py-0.5 rounded text-[11px] font-semibold"
+                :class="selectedBucketId === bucket.id
+                  ? 'bg-white/20 text-white'
+                  : 'bg-slate-800 text-slate-300'"
+                x-text="bucketFolderCount(bucket.id)"
+              ></span>
+            </button>
+          </template>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Sidebar Footer -->
+    <div class="p-4 border-t border-slate-800/80 space-y-2">
+      <div class="flex items-center justify-between text-xs">
+        <span class="text-slate-400">Kapasitas Terpakai</span>
+        <span class="font-semibold text-white" x-text="totalUsedSizeLabel()"></span>
+      </div>
+      <div class="text-[11px] text-slate-500 truncate">
+        Abiem Farahan &bull; 241011700380 &bull; CS
+      </div>
+    </div>
+  </aside>
+
+  <!-- Right Main Area -->
+  <div class="flex-1 min-w-0 flex flex-col">
+    <!-- Dark Top Header (Disamakan dengan Sidebar) -->
+    <header class="bg-[#070b17] text-slate-200 border-b border-slate-800/80 px-5 sm:px-7 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button
+          type="button"
+          @click="sidebarOpen = !sidebarOpen"
+          class="px-3 py-1.5 rounded-lg border border-slate-700/80 bg-[#111729] hover:bg-slate-800 text-xs font-medium text-slate-200 transition"
+        >
+          &equiv; Buckets
+        </button>
+
+        <div class="min-w-0">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="font-bold text-white text-sm sm:text-base">
+              Balai Akademik Nusantara
+            </h1>
+            <span
+              class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30"
+              x-text="totalUsedSizeLabel() + ' terpakai'"
+            ></span>
+          </div>
+          <p class="text-xs text-slate-400 truncate">
+            Abiem Farahan &bull; 241011700380 &bull; Kelas CS
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2.5">
+        <button
+          type="button"
+          @click="showNewBucketModal = true"
+          class="px-4 py-2 rounded-lg bg-[#6556f5] hover:bg-[#5545e8] text-white text-xs sm:text-sm font-medium shadow-sm transition"
+        >
+          + Bucket Baru
+        </button>
+        <button
+          type="button"
+          @click="deleteCurrentBucket()"
+          class="px-3.5 py-2 rounded-lg bg-[#151c32] hover:bg-slate-800 border border-slate-700/80 text-white text-xs sm:text-sm font-medium transition"
+        >
+          Hapus Bucket
+        </button>
+      </div>
+    </header>
+
+    <!-- Workspace Content -->
+    <main class="flex-1 p-5 sm:p-7 space-y-5 max-w-6xl w-full mx-auto">
+      <!-- Breadcrumb Path (Muncul saat berada di dalam folder) -->
+      <div x-show="currentFolder() !== null" x-cloak class="flex items-center gap-2 text-xs font-mono">
+        <button
+          type="button"
+          @click="exitFolder()"
+          class="px-3 py-1.5 rounded-lg bg-[#161b2e] hover:bg-slate-800 text-white font-medium transition"
+          x-text="currentBucket()?.name"
+        ></button>
+        <span class="text-slate-400">&gt;</span>
+        <span
+          class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-slate-800 font-semibold"
+          x-text="currentFolder()?.name"
+        ></span>
+      </div>
+
+      <!-- Active Bucket Pill (Saat berada di root bucket) -->
+      <div x-show="currentFolder() === null">
+        <span
+          class="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#161b2e] text-white font-mono text-xs font-medium"
+          x-text="currentBucket()?.name"
+        ></span>
+      </div>
+
+      <!-- Active Context Action Bar (Berubah sesuai Root Bucket atau Folder aktif) -->
+      <div class="bg-white rounded-2xl border border-slate-200/90 p-5 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900" x-text="activeHeading()"></h2>
+          <p class="text-sm text-slate-500 mt-0.5" x-text="activeDescription()"></p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <input
+            type="text"
+            x-model="searchQuery"
+            placeholder="Cari nama file..."
+            class="w-full sm:w-56 px-3.5 py-2 rounded-lg bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:bg-white"
+          />
+          <button
+            type="button"
+            x-show="currentFolder() === null"
+            @click="showNewFolderModal = true"
+            class="px-3.5 py-2 rounded-lg bg-white hover:bg-slate-50 border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 transition"
+          >
+            + Folder Baru
+          </button>
+          <button
+            type="button"
+            @click="$refs.fileInput.click()"
+            class="px-4 py-2 rounded-lg bg-[#6556f5] hover:bg-[#5545e8] text-white text-xs sm:text-sm font-medium transition"
+          >
+            Unggah File
+          </button>
+          <input
+            type="file"
+            x-ref="fileInput"
+            accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,image/jpeg"
+            @change="handleFileInputChange($event)"
+            class="hidden"
+          />
+        </div>
+      </div>
+
+      <!-- Drag & Drop Zone -->
+      <div
+        @dragover.prevent="isDragging = true"
+        @dragleave.prevent="isDragging = false"
+        @drop.prevent="handleDrop($event)"
+        @click="$refs.fileInput.click()"
+        class="cursor-pointer rounded-2xl border-2 border-dashed px-6 py-8 text-center transition"
+        :class="isDragging
+          ? 'border-indigo-500 bg-indigo-50/70'
+          : 'border-slate-300/90 bg-[#f8f9fc] hover:border-indigo-400 hover:bg-indigo-50/30'"
+      >
+        <p class="text-sm font-medium text-slate-700">
+          Seret &amp; lepas file ke area ini untuk mengunggah ke
+          <span class="font-semibold text-[#5b4ce8]" x-text="uploadTargetLabel()"></span>
+        </p>
+        <p class="text-xs text-slate-400 mt-1">
+          Format didukung: PDF, DOCX, XLSX, JPG &bull; Maks. 10 MB per file
+        </p>
+      </div>
+
+      <!-- Folder Section -->
+      <section class="space-y-3">
+        <div class="flex items-center justify-between gap-3">
+          <h3 class="text-sm font-semibold text-slate-800">
+            Folder (<span x-text="visibleFolders().length"></span>)
+          </h3>
+          <button
+            type="button"
+            x-show="currentFolder() !== null"
+            x-cloak
+            @click="exitFolder()"
+            class="text-xs font-medium text-[#6556f5] hover:underline"
+          >
+            &larr; Kembali ke root bucket
+          </button>
+        </div>
+
+        <!-- Saat berada di dalam folder: Folder (0) -->
+        <div
+          x-show="currentFolder() !== null"
+          x-cloak
+          class="bg-white rounded-2xl border border-slate-200/90 py-8 px-6 text-center text-sm text-slate-400"
+        >
+          Tidak ada folder pada tampilan ini.
+        </div>
+
+        <!-- Saat berada di root bucket: Grid Folder -->
+        <!-- Saat berada di root bucket: Grid Folder -->
+        <div
+          x-show="currentFolder() === null"
+          class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"
+        >
+          <template x-for="folder in visibleFolders()" :key="folder.id">
+            <div
+              @click="openFolder(folder.id)"
+              class="relative cursor-pointer rounded-xl bg-white border border-slate-200/90 hover:border-indigo-300 p-4 flex items-center justify-between gap-2 transition shadow-2xs group"
+            >
+              <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 text-[#6556f5] font-bold text-xs flex items-center justify-center shrink-0">
+                  DIR
+                </div>
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm text-slate-800 group-hover:text-[#6556f5] truncate transition" x-text="folder.name"></div>
+                  <div class="text-xs text-slate-400 mt-0.5" x-text="folderDocCount(folder.id) + ' dokumen'"></div>
+                </div>
+              </div>
+
+              <!-- Tombol Titik Tiga (⋮) -->
+              <div class="relative shrink-0" @click.stop>
+                <button
+                  type="button"
+                  @click="toggleFolderMenu(folder.id)"
+                  aria-label="Opsi folder"
+                  class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition font-bold text-base leading-none"
+                >
+                  &#8942;
+                </button>
+
+                <!-- Dropdown Menu -->
+                <div
+                  x-show="openFolderMenuId === folder.id"
+                  x-cloak
+                  @click.outside="openFolderMenuId = null"
+                  class="absolute right-0 mt-1.5 w-40 rounded-xl bg-white border border-slate-200 shadow-lg py-1.5 z-30 text-xs"
+                >
+                  <button
+                    type="button"
+                    @click="openFolder(folder.id); openFolderMenuId = null"
+                    class="w-full text-left px-3.5 py-2 text-slate-700 hover:bg-slate-50 font-medium transition"
+                  >
+                    Buka Folder
+                  </button>
+                  <button
+                    type="button"
+                    @click="askDeleteFolder(folder); openFolderMenuId = null"
+                    class="w-full text-left px-3.5 py-2 text-rose-600 hover:bg-rose-50 font-medium transition"
+                  >
+                    Hapus Folder
+                  </button>
+                </div>
+              </div>
+            </div>
+          </template>
+        </div>
+      </section>
+
+      <!-- Saved Documents Card -->
+      <section class="bg-white rounded-2xl border border-slate-200/90 overflow-hidden shadow-2xs">
+        <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-slate-800">
+            Dokumen Tersimpan (<span x-text="filteredFiles().length"></span>)
+          </h3>
+        </div>
+
+        <div x-show="filteredFiles().length === 0" class="py-12 px-6 text-center text-sm text-slate-400">
+          Belum ada dokumen yang ditemukan pada lokasi atau kata kunci ini.
+        </div>
+
+        <div x-show="filteredFiles().length > 0" class="overflow-x-auto">
+          <table class="w-full text-left text-xs sm:text-sm">
+            <thead class="bg-slate-50/90 text-[11px] font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200/80">
+              <tr>
+                <th class="py-3 px-5">Nama Dokumen</th>
+                <th class="py-3 px-4">Folder</th>
+                <th class="py-3 px-4">Format</th>
+                <th class="py-3 px-4">Ukuran</th>
+                <th class="py-3 px-5 text-right">Aksi</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+              <template x-for="file in filteredFiles()" :key="file.id">
+                <tr class="hover:bg-slate-50/80 transition">
+                  <td class="py-3.5 px-5 font-medium text-slate-800" x-text="file.name"></td>
+                  <td class="py-3.5 px-4 text-slate-600" x-text="folderLabel(file.folderId)"></td>
+                  <td class="py-3.5 px-4 font-mono text-xs uppercase text-slate-500" x-text="fileFormat(file.name)"></td>
+                  <td class="py-3.5 px-4 text-slate-600" x-text="file.sizeLabel"></td>
+                  <td class="py-3.5 px-5 text-right space-x-2 whitespace-nowrap">
+                    <button
+                      type="button"
+                      @click="openDocument(file)"
+                      class="px-3 py-1.5 rounded-lg text-xs font-medium text-indigo-600 hover:bg-indigo-50 border border-indigo-200/80 transition"
+                    >
+                      Buka
+                    </button>
+                    <button
+                      type="button"
+                      @click="deleteFile(file.id)"
+                      class="px-3 py-1.5 rounded-lg text-xs font-medium text-rose-600 hover:bg-rose-50 border border-rose-200/80 transition"
+                    >
+                      Hapus
+                    </button>
+                  </td>
+                </tr>
+              </template>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal: + Bucket Baru -->
+  <div
+    x-show="showNewBucketModal"
+    x-cloak
+    class="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4"
+  >
+    <div @click.outside="showNewBucketModal = false" class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">Buat Bucket Baru</h3>
+      <form @submit.prevent="createBucket()" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Bucket</label>
+          <input
+            type="text"
+            x-model="newBucketName"
+            placeholder="contoh: bucket-penelitian"
+            class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Deskripsi</label>
+          <input
+            type="text"
+            x-model="newBucketDesc"
+            placeholder="Penyimpanan berkas penelitian & publikasi"
+            class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="showNewBucketModal = false" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-600">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#6556f5] text-white text-xs font-medium">
+            Simpan Bucket
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: + Folder Baru -->
+  <div
+    x-show="showNewFolderModal"
+    x-cloak
+    class="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4"
+  >
+    <div @click.outside="showNewFolderModal = false" class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
+      <h3 class="text-base font-bold text-slate-900">Buat Folder Baru</h3>
+      <form @submit.prevent="createFolder()" class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Nama Folder</label>
+          <input
+            type="text"
+            x-model="newFolderName"
+            placeholder="contoh: Data_Mahasiswa"
+            class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1">Keterangan Folder</label>
+          <input
+            type="text"
+            x-model="newFolderDesc"
+            placeholder="contoh: Penyimpanan data mahasiswa"
+            class="w-full px-3.5 py-2 rounded-lg border border-slate-200 text-sm focus:outline-none focus:border-indigo-500"
+          />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" @click="showNewFolderModal = false" class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-600">
+            Batal
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-[#6556f5] text-white text-xs font-medium">
+            Simpan Folder
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Detail / Buka Dokumen -->
+  <div
+    x-show="activeDocument !== null"
+    x-cloak
+    class="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4"
+  >
+    <div @click.outside="activeDocument = null" class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <p class="text-[11px] font-semibold uppercase tracking-wider text-indigo-600">Detail Dokumen</p>
+          <h3 class="text-base font-bold text-slate-900 mt-0.5 break-all" x-text="activeDocument?.name"></h3>
+        </div>
+        <button type="button" @click="activeDocument = null" class="text-slate-400 hover:text-slate-700 text-sm">
+          &times;
+        </button>
+      </div>
+
+      <div class="rounded-xl bg-slate-50 border border-slate-200/80 p-4 space-y-2 text-xs">
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Bucket</span>
+          <span class="font-mono font-medium text-slate-800" x-text="currentBucket()?.name"></span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Folder</span>
+          <span class="font-medium text-slate-800" x-text="folderLabel(activeDocument?.folderId)"></span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Format</span>
+          <span class="font-mono uppercase text-slate-800" x-text="fileFormat(activeDocument?.name || '')"></span>
+        </div>
+        <div class="flex justify-between gap-2">
+          <span class="text-slate-500">Ukuran</span>
+          <span class="font-medium text-slate-800" x-text="activeDocument?.sizeLabel"></span>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-1">
+        <button
+          type="button"
+          @click="downloadDocument(activeDocument)"
+          class="px-4 py-2 rounded-lg bg-[#6556f5] hover:bg-[#5545e8] text-white text-xs font-medium transition"
+        >
+          Unduh Berkas
+        </button>
+        <button
+          type="button"
+          @click="activeDocument = null"
+          class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"
+        >
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Warning: Konfirmasi Hapus Folder -->
+  <div
+    x-show="pendingDeleteFolder !== null"
+    x-cloak
+    class="fixed inset-0 z-50 bg-slate-950/50 flex items-center justify-center p-4"
+  >
+    <div @click.outside="pendingDeleteFolder = null" class="bg-white rounded-2xl border border-slate-200 max-w-md w-full p-6 space-y-4 shadow-xl">
+      <div class="space-y-1.5">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-600 border border-rose-200">
+          Peringatan Hapus Folder
+        </span>
+        <h3 class="text-base font-bold text-slate-900">
+          Hapus folder &ldquo;<span x-text="pendingDeleteFolder?.name"></span>&rdquo;?
+        </h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Folder ini beserta <strong class="text-slate-700" x-text="folderDocCount(pendingDeleteFolder?.id)"></strong> dokumen di dalamnya akan dihapus secara permanen dari penyimpanan browser. Tindakan ini tidak bisa dibatalkan.
+        </p>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button
+          type="button"
+          @click="pendingDeleteFolder = null"
+          class="px-4 py-2 rounded-lg border border-slate-200 text-xs font-medium text-slate-600 hover:bg-slate-50 transition"
+        >
+          Batal
+        </button>
+        <button
+          type="button"
+          @click="confirmDeleteFolder()"
+          class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium transition"
+        >
+          Ya, Hapus Folder
+        </button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
